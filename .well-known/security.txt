@@ -1,0 +1,4 @@
+Contact: https://github.com/g1lf0ylehatedinesh/anton/blob/main/SECURITY.md
+Expires: 2028-11-28T00:00:00.000Z
+Preferred-Languages: en
+Policy: Do not run automated scanners unless you enjoy being sinkholed.

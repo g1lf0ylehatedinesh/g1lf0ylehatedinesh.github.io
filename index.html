@@ -147,6 +147,8 @@
       <button class="pill" data-cmd="btc">btc</button>
       <button class="pill" data-cmd="son-of-anton">son-of-anton</button>
       <button class="pill" data-cmd="fortune">fortune</button>
+      <button class="pill" data-cmd="cat /var/log/auth.log">auth.log</button>
+      <button class="pill" data-cmd="traceroute aws.amazon.com">traceroute aws</button>
       <button class="pill" data-cmd="crt">crt</button>
       <button class="pill" data-cmd="clear">clear</button>
     </div>
@@ -240,6 +242,18 @@
         appendLine("Host 10.0.0.10 (anton-rack01):   all 65535 ports filtered except 22/ssh (ed25519)", "ok");
         appendLine("Host 10.0.0.42 (dinesh-mbp):     8080/http OPEN (unauthenticated debug console!)", "err");
         appendLine("Host 10.0.0.42 action:           quarantined via pf.conf rule #4", "warn");
+        return;
+      }
+      if (cmd === "cat /var/log/auth.log") {
+        appendLine("Nov 28 03:14:02 anton sshd[4412]: Failed publickey for dinesh from 10.0.0.42 port 51922 ssh2", "err");
+        appendLine("Nov 28 03:14:05 anton sshd[4412]: Failed password for invalid user admin from 10.0.0.42", "err");
+        appendLine("Nov 28 03:14:06 anton pf[1]: Quarantined 10.0.0.42 permanently.", "warn");
+        return;
+      }
+      if (cmd === "traceroute aws.amazon.com") {
+        appendLine("traceroute to aws.amazon.com (0.0.0.0), 30 hops max", "muted");
+        appendLine(" 1  anton-gw.local (10.0.0.1)  0.14 ms  [DROPPED BY /etc/hosts & pf.conf]", "err");
+        appendLine("Cloud egress denied. Build your own rack.", "warn");
         return;
       }
       if (cmd === "ping dinesh") {
