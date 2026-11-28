@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>anton@piedpiper:~ — Bertram Gilfoyle</title>
+  <style>
+    :root {
+      --bg: #080a0e;
+      --panel: #0d1117;
+      --border: #262c36;
+      --text: #d8dee9;
+      --muted: #7d8590;
+      --red: #ff4d4f;
+      --green: #3fb950;
+      --blue: #58a6ff;
+      --amber: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #121620 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .terminal {
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+    .titlebar {
+      background: #161b22;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+    .screen {
+      padding: 18px 20px 22px;
+      height: 540px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .line { white-space: pre-wrap; word-break: break-word; margin-bottom: 4px; }
+    .ok { color: var(--green); }
+    .err { color: var(--red); }
+    .warn { color: var(--amber); }
+    .info { color: var(--blue); }
+    .muted { color: var(--muted); }
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .prompt-label { white-space: nowrap; }
+    .prompt-label .u { color: var(--red); }
+    .prompt-label .p { color: var(--blue); }
+    input#cmd {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font: inherit;
+      caret-color: var(--red);
+    }
+    .hints {
+      border-top: 1px solid var(--border);
+      background: #0b0e14;
+      padding: 8px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      cursor: pointer;
+      color: var(--text);
+      background: #161b22;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+    .pill:hover { border-color: var(--red); color: var(--red); }
+  </style>
+</head>
+<body>
+  <main class="terminal">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div>anton@piedpiper: ~/console — ssh (zero-trust, hardened)</div>
+      <div><a href="https://github.com/g1lf0ylehatedinesh" style="color:#8b949e;text-decoration:none;">github/g1lf0ylehatedinesh</a></div>
+    </div>
+    <div class="screen" id="screen">
+      <div class="line muted">Anton Bare-Metal Control Plane v6.6.6 (OpenBSD/Linux hybrid)</div>
+      <div class="line"><span class="ok">[  OK  ]</span> Mounted /dev/anton (liquid-cooled, 0% AWS)</div>
+      <div class="line"><span class="ok">[  OK  ]</span> Loaded son-of-anton.target (autonomous code eradication)</div>
+      <div class="line"><span class="warn">[ WARN ]</span> Blocked 14 inbound pull requests authored by @dinesh</div>
+      <div class="line"><span class="info">[ INFO ]</span> Type <span class="ok">help</span> or click a command below.</div>
+      <div class="prompt-row" id="prompt-row">
+        <span class="prompt-label"><span class="u">anton@piedpiper</span>:<span class="p">~</span>$</span>
+        <input id="cmd" type="text" autocomplete="off" spellcheck="false" autofocus />
+      </div>
+    </div>
+    <div class="hints">
+      <span>Quick cmds:</span>
+      <button class="pill" data-cmd="whoami">whoami</button>
+      <button class="pill" data-cmd="status">status</button>
+      <button class="pill" data-cmd="dinesh">dinesh</button>
+      <button class="pill" data-cmd="btc">btc</button>
+      <button class="pill" data-cmd="son-of-anton">son-of-anton</button>
+      <button class="pill" data-cmd="repos">repos</button>
+      <button class="pill" data-cmd="clear">clear</button>
+    </div>
+  </main>
+
+  <script>
+    const screen = document.getElementById("screen");
+    const promptRow = document.getElementById("prompt-row");
+    const input = document.getElementById("cmd");
+
+    const roasts = [
+      "Dinesh's code is like a horror movie where everyone dies, except the victim is latency.",
+      "Every time Dinesh writes Java, a bare-metal server loses its will to live.",
+      "Dinesh once asked why we don't store SSH private keys in localStorage for convenience.",
+      "I gave Dinesh read-only access to staging. Ten minutes later, staging was mining Litecoin for a botnet.",
+    ];
+
+    function appendLine(text, cls = "") {
+      const div = document.createElement("div");
+      div.className = "line " + cls;
+      div.textContent = text;
+      screen.insertBefore(div, promptRow);
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function playYouSufferBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(110, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 1.3);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.3);
+      } catch (_) {}
+    }
+
+    async function runCmd(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      appendLine("anton@piedpiper:~$ " + raw, "muted");
+
+      if (cmd === "clear") {
+        Array.from(screen.querySelectorAll(".line")).forEach((n) => n.remove());
+        return;
+      }
+      if (cmd === "help") {
+        appendLine("Available commands: whoami, status, dinesh, btc, son-of-anton, repos, cat /etc/motd, clear", "info");
+        return;
+      }
+      if (cmd === "whoami") {
+        appendLine("Bertram Gilfoyle — Chief Systems Architect, Pied Piper.");
+        appendLine("Bare-metal purist. LaVeyan Satanist. Your cloud bill is a symptom of weak character.", "muted");
+        return;
+      }
+      if (cmd === "status") {
+        appendLine("● anton.service       active (running) — coolant 34.2 C, cloud spend $0.00", "ok");
+        appendLine("● son-of-anton.target armed            — auditing dinesh's branches", "err");
+        appendLine("● btc-watchdog.timer  listening        — Napalm Death loaded", "warn");
+        return;
+      }
+      if (cmd === "dinesh") {
+        appendLine(roasts[Math.floor(Math.random() * roasts.length)], "warn");
+        return;
+      }
+      if (cmd === "son-of-anton") {
+        appendLine("[INFO] Scanning Pied Piper repositories...", "info");
+        appendLine("[WARN] Found 42 pointless wrapper classes authored by @dinesh", "warn");
+        appendLine("[EXEC] Executing optimal fix: rm -rf ./frontend/dinesh_utils", "err");
+        appendLine("[ OK ] Build passed. Latency reduced by 94%.", "ok");
+        return;
+      }
+      if (cmd === "repos") {
+        appendLine("anton | son-of-anton | you-suffer-btc-alert | pipernet-mesh | dinesh-code-linter", "info");
+        appendLine("-> https://github.com/g1lf0ylehatedinesh?tab=repositories", "muted");
+        return;
+      }
+      if (cmd === "cat /etc/motd") {
+        appendLine("If you are here to evaluate my 'culture fit', close the browser tab.", "muted");
+        return;
+      }
+      if (cmd === "btc") {
+        appendLine("Querying Coinbase BTC-USD spot price...", "muted");
+        try {
+          const res = await fetch("https://api.coinbase.com/v2/prices/BTC-USD/spot");
+          const data = await res.json();
+          const price = parseFloat(data.data.amount);
+          appendLine("BTC-USD Spot: $" + price.toLocaleString(undefined, { maximumFractionDigits: 2 }), "info");
+          if (price < 150000) {
+            appendLine("[ALERT] Below Gilfoyle vanity threshold -> ♪ YOU SUFFER (1.3s) ♪", "err");
+            playYouSufferBeep();
+          } else {
+            appendLine("[OK] Anton remains obscenely profitable.", "ok");
+          }
+        } catch (e) {
+          appendLine("[WARN] Network blocked or offline. Playing You Suffer out of principle.", "warn");
+          playYouSufferBeep();
+        }
+        return;
+      }
+      if (cmd.startsWith("sudo")) {
+        appendLine("g1lf0ylehatedinesh is not in your sudoers file. This incident will be mocked.", "err");
+        return;
+      }
+      appendLine("zsh: command not found: " + raw + " (try 'help')", "err");
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const val = input.value;
+        input.value = "";
+        runCmd(val);
+      }
+    });
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        runCmd(btn.dataset.cmd);
+        input.focus();
+      });
+    });
+
+    screen.addEventListener("click", () => input.focus());
+  </script>
+</body>
+</html>
