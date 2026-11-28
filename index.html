@@ -29,13 +29,27 @@
       padding: 20px;
     }
     .terminal {
+      position: relative;
       width: 100%;
-      max-width: 920px;
+      max-width: 940px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
       overflow: hidden;
+    }
+    .terminal.crt::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16),
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
     }
     .titlebar {
       background: #161b22;
@@ -54,7 +68,7 @@
     .dot.g { background: #27c93f; }
     .screen {
       padding: 18px 20px 22px;
-      height: 540px;
+      height: 550px;
       overflow-y: auto;
       font-size: 13.5px;
       line-height: 1.55;
@@ -91,7 +105,7 @@
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
     .pill {
       cursor: pointer;
@@ -105,7 +119,7 @@
   </style>
 </head>
 <body>
-  <main class="terminal">
+  <main class="terminal crt" id="term">
     <div class="titlebar">
       <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
       <div>anton@piedpiper: ~/console — ssh (zero-trust, hardened)</div>
@@ -123,18 +137,23 @@
       </div>
     </div>
     <div class="hints">
-      <span>Quick cmds:</span>
+      <span>Cmds:</span>
       <button class="pill" data-cmd="whoami">whoami</button>
       <button class="pill" data-cmd="status">status</button>
+      <button class="pill" data-cmd="htop">htop</button>
+      <button class="pill" data-cmd="nmap">nmap</button>
+      <button class="pill" data-cmd="ping dinesh">ping dinesh</button>
       <button class="pill" data-cmd="dinesh">dinesh</button>
       <button class="pill" data-cmd="btc">btc</button>
       <button class="pill" data-cmd="son-of-anton">son-of-anton</button>
-      <button class="pill" data-cmd="repos">repos</button>
+      <button class="pill" data-cmd="fortune">fortune</button>
+      <button class="pill" data-cmd="crt">crt</button>
       <button class="pill" data-cmd="clear">clear</button>
     </div>
   </main>
 
   <script>
+    const term = document.getElementById("term");
     const screen = document.getElementById("screen");
     const promptRow = document.getElementById("prompt-row");
     const input = document.getElementById("cmd");
@@ -144,6 +163,14 @@
       "Every time Dinesh writes Java, a bare-metal server loses its will to live.",
       "Dinesh once asked why we don't store SSH private keys in localStorage for convenience.",
       "I gave Dinesh read-only access to staging. Ten minutes later, staging was mining Litecoin for a botnet.",
+      "Dinesh's pull requests are the strongest argument against human literacy.",
+    ];
+
+    const fortunes = [
+      "\"I'm a Satanist. It doesn't mean I sacrifice goats; it means I don't let idiots touch my servers.\"",
+      "\"Your product is a solution in search of a problem, wrapped in 400MB of JavaScript.\"",
+      "\"You don't scale incompetence in the cloud. You just pay Amazon to host it.\"",
+      "\"It's 1.3 seconds long. It says everything that needs to be said.\"",
     ];
 
     function appendLine(text, cls = "") {
@@ -181,7 +208,12 @@
         return;
       }
       if (cmd === "help") {
-        appendLine("Available commands: whoami, status, dinesh, btc, son-of-anton, repos, cat /etc/motd, clear", "info");
+        appendLine("Commands: whoami, status, htop, nmap, ping dinesh, dinesh, btc, son-of-anton, fortune, gpg, repos, crt, clear", "info");
+        return;
+      }
+      if (cmd === "crt") {
+        term.classList.toggle("crt");
+        appendLine("CRT scanline filter: " + (term.classList.contains("crt") ? "ENABLED" : "DISABLED"), "info");
         return;
       }
       if (cmd === "whoami") {
@@ -195,8 +227,39 @@
         appendLine("● btc-watchdog.timer  listening        — Napalm Death loaded", "warn");
         return;
       }
+      if (cmd === "htop") {
+        appendLine("  PID USER      PRI  NI  VIRT   RES   S CPU% MEM%  COMMAND", "info");
+        appendLine("    1 root       20   0  168M  12.4M S  0.2  0.1  /sbin/init --hardened", "ok");
+        appendLine("  666 gilfoyle   20   0 1.42G  412M  R 14.8  2.1  /usr/local/bin/anton-daemon --zero-cloud", "ok");
+        appendLine("  901 gilfoyle   15  -5  512M  188M  S  4.3  0.9  python3 son_of_anton.py --watch-dinesh", "err");
+        appendLine(" 1337 gilfoyle   20   0   92M  24.0M S  0.5  0.2  python3 btc_watchdog.py --napalm-death", "warn");
+        return;
+      }
+      if (cmd === "nmap") {
+        appendLine("Starting Nmap 7.95 ( https://nmap.org ) — scanning 10.0.0.0/24", "muted");
+        appendLine("Host 10.0.0.10 (anton-rack01):   all 65535 ports filtered except 22/ssh (ed25519)", "ok");
+        appendLine("Host 10.0.0.42 (dinesh-mbp):     8080/http OPEN (unauthenticated debug console!)", "err");
+        appendLine("Host 10.0.0.42 action:           quarantined via pf.conf rule #4", "warn");
+        return;
+      }
+      if (cmd === "ping dinesh") {
+        appendLine("PING dinesh-mbp (10.0.0.42): 56 data bytes", "muted");
+        appendLine("Request timeout for icmp_seq 0", "warn");
+        appendLine("Request timeout for icmp_seq 1", "warn");
+        appendLine("2 packets transmitted, 0 received, 100.0% packet loss (working as intended)", "err");
+        return;
+      }
       if (cmd === "dinesh") {
         appendLine(roasts[Math.floor(Math.random() * roasts.length)], "warn");
+        return;
+      }
+      if (cmd === "fortune") {
+        appendLine(fortunes[Math.floor(Math.random() * fortunes.length)], "info");
+        return;
+      }
+      if (cmd === "gpg") {
+        appendLine("pub   ed25519 2021-09-19 [SC] [ssh-signing-verified]", "ok");
+        appendLine("uid   Bertram Gilfoyle <91011689+g1lf0ylehatedinesh@users.noreply.github.com>", "info");
         return;
       }
       if (cmd === "son-of-anton") {
